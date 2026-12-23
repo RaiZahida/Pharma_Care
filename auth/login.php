@@ -1,0 +1,42 @@
+<?php
+// Sign in.
+require __DIR__ . '/../config.php';
+if (!empty($_SESSION['user_id'])) redirect('index.php');
+
+$error = '';
+$notice = flash();
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    verify_csrf();
+    $stmt = db()->prepare('SELECT * FROM users WHERE username = ?');
+    $stmt->execute([trim($_POST['username'] ?? '')]);
+    $user = $stmt->fetch();
+    if ($user && password_verify($_POST['password'] ?? '', $user['password_hash'])) {
+        session_regenerate_id(true);
+        $_SESSION['user_id'] = (int) $user['id'];
+        $_SESSION['full_name'] = $user['full_name'];
+        $_SESSION['role'] = $user['role'];
+        redirect('index.php');
+    }
+    $error = 'Invalid username or password.';
+}
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Login - <?= e(SITE_NAME) ?></title><link rel="stylesheet" href="<?= url('assets/style.css') ?>?v=5"></head>
+<body class="login-page">
+<form method="post" class="login-box">
+    <h1>&#10010; PharmaCare</h1>
+    <p class="muted"><?= e(SITE_NAME) ?></p>
+    <?php if ($notice): ?><div class="alert <?= e($notice['type'] ?? 'success') ?>"><?= e($notice['msg']) ?></div><?php endif; ?>
+    <?php if ($error): ?><div class="alert error"><?= e($error) ?></div><?php endif; ?>
+    <?= csrf_field() ?>
+    <label>Username <input type="text" name="username" value="<?= e($_POST['username'] ?? '') ?>" required autofocus autocomplete="username"></label>
+    <label>Password <input type="password" name="password" required autocomplete="current-password"></label>
+    <button class="btn primary full">Sign in</button>
+    <p class="muted small">Demo: admin / admin123 or cashier / cashier123</p>
+    <p class="small"><a href="<?= url('auth/forgot_password.php') ?>">Forgot your password?</a></p>
+    <p class="small"><a href="<?= url('auth/signup.php') ?>">New member? Create an account</a></p>
+</form>
+<script src="<?= url('assets/app.js') ?>?v=5"></script>
+</body>
+</html>

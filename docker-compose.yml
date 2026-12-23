@@ -1,0 +1,73 @@
+name: pharmacy
+
+services:
+  app:
+    build: .
+    image: pharmacy-inventory-system
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    environment: &app-settings
+      DB_HOST: db
+      DB_NAME: pharmacy_db
+      DB_USER: pharmacy
+      DB_PASS: ${DB_PASS:?Copy .env.example to .env first}
+      APP_SECURITY_KEY: ${APP_SECURITY_KEY:?Copy .env.example to .env first}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_ENCRYPTION: ${SMTP_ENCRYPTION:-none}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-pharmacy@example.test}
+    depends_on:
+      db:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+
+  # Checks every 5 minutes; the script sends the daily briefing once, from 9 AM.
+  briefing:
+    build: .
+    image: pharmacy-inventory-system
+    restart: unless-stopped
+    init: true
+    command: ["sh", "-c", "while true; do php scripts/send_daily_briefing.php; sleep 300; done"]
+    environment: *app-settings
+    healthcheck:
+      disable: true
+    depends_on:
+      db:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+
+  db:
+    image: mariadb:11.8
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Karachi
+      MARIADB_DATABASE: pharmacy_db
+      MARIADB_USER: pharmacy
+      MARIADB_PASSWORD: ${DB_PASS:?Copy .env.example to .env first}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASS:?Copy .env.example to .env first}
+    volumes:
+      - db-data:/var/lib/mysql
+      # Loaded once, when the database is empty.
+      - ./database/database.sql:/docker-entrypoint-initdb.d/database.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      start_period: 30s
+      retries: 20
+
+  # Test inbox: catches every email the app sends. Open http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  db-data:

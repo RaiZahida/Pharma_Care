@@ -1,0 +1,13 @@
+.git
+.github
+.env
+.env.*
+config.local.php
+config.local.example.php
+database
+*.md
+*.txt
+docs
+tests
+Dockerfile
+docker-compose.yml

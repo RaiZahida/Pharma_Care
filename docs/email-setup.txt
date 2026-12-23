@@ -1,0 +1,46 @@
+TASK 5 - MODERN ACCOUNT, EMAIL UPDATE AND PASSWORD RESET
+
+ACCOUNT PAGE
+- auth/account.php has a redesigned responsive account settings layout.
+- The signed-in user can review their account details and update their email.
+- Email changes require the current password and reject duplicate email addresses.
+- A security notification is sent to the new address and an alert is sent to the old address when SMTP is configured.
+
+PASSWORD RESET
+- auth/forgot_password.php requests a one-time reset link at the registered email address.
+- auth/reset_password.php validates the hashed, one-time token and expiry, then updates the password hash.
+- After a successful reset, a separate password-changed confirmation email is sent to the account email.
+- Reset tokens expire after one hour and can only be used once.
+
+DATABASE
+1. Keep the existing pharmacy_db database and its data.
+2. Ensure database/upgrade_signup.sql has already been run (email column in users).
+3. Import database/upgrade_account_recovery.sql once if the password_resets or password_reset_attempts table does not exist.
+4. Do NOT import database/database.sql into an existing database; it drops and recreates tables.
+
+SMTP CONFIGURATION (REQUIRED FOR REAL EMAIL DELIVERY)
+Copy config.local.example.php to config.local.php and fill in these settings using your email provider's SMTP details:
+- SMTP_HOST: for Gmail, smtp.gmail.com
+- SMTP_PORT: 587 for STARTTLS (recommended) or 465 for SSL
+- SMTP_USERNAME: your full email address
+- SMTP_PASSWORD: your provider-issued app password or SMTP password (never your normal account password if the provider requires app passwords)
+- SMTP_ENCRYPTION: tls for port 587, ssl for port 465
+- MAIL_FROM_ADDRESS: the authenticated sender email address
+- MAIL_FROM_NAME: sender display name
+
+For Gmail, enable 2-Step Verification and create an App Password if your account supports it. Put the App Password in SMTP_PASSWORD. Do not share SMTP credentials or commit them to a public repository.
+
+PROJECT URL
+APP_BASE_URL in config.php must match the folder name used in htdocs. The default is:
+http://localhost/pharmacy-inventory-system
+If you rename the project folder, update APP_BASE_URL accordingly.
+
+TESTING
+1. Sign in and open My Account. Update to a different email address and check the new mailbox.
+2. Sign out and open Forgot your password?
+3. Request a reset link using the account email.
+4. Open the link, set a new password, then check the mailbox for the password-changed confirmation.
+5. Try using the same reset link again; it must be rejected.
+6. Confirm the old password no longer works and the new password does.
+
+If SMTP is not configured or delivery fails, the account/password change still completes where applicable, but the UI reports that the email notification could not be delivered. Check the PHP/Apache error log for SMTP diagnostics.
