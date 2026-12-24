@@ -17,6 +17,8 @@ if ($cat) {
 $meds = medicines_with_stock($where, $params);
 $stock = $_GET['stock'] ?? '';
 if ($stock === 'low') $meds = array_filter($meds, fn($m) => $m['is_active'] && $m['stock'] <= $m['reorder_level']);
+if ($stock === 'low_only') $meds = array_filter($meds, fn($m) => $m['is_active'] && $m['stock'] > 0 && $m['stock'] <= $m['reorder_level']);
+if ($stock === 'out') $meds = array_filter($meds, fn($m) => $m['is_active'] && $m['stock'] == 0);
 $cats = db()->query('SELECT * FROM categories ORDER BY name')->fetchAll();
 page_header('Medicines');
 ?>
@@ -26,7 +28,7 @@ page_header('Medicines');
     <select name="category" aria-label="Category"><option value="0">All categories</option>
         <?php foreach ($cats as $c): ?><option value="<?= $c['id'] ?>" <?= $cat === (int) $c['id'] ? 'selected' : '' ?>><?= e($c['name']) ?></option><?php endforeach; ?>
     </select>
-    <select name="stock" aria-label="Stock level"><option value="">Any stock level</option><option value="low" <?= $stock === 'low' ? 'selected' : '' ?>>Low or out of stock</option></select>
+    <select name="stock" aria-label="Stock level"><option value="">Any stock level</option><option value="low" <?= $stock === 'low' ? 'selected' : '' ?>>Low or out of stock</option><option value="low_only" <?= $stock === 'low_only' ? 'selected' : '' ?>>Low stock</option><option value="out" <?= $stock === 'out' ? 'selected' : '' ?>>Out of stock</option></select>
     <button class="btn primary">Search</button>
     <?php if ($q !== '' || $cat || $stock !== ''): ?><a href="<?= url('stock/medicines.php') ?>">Clear filters</a><?php endif; ?>
 </form>
