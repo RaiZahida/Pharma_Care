@@ -1,5 +1,7 @@
 # Pharmacy Inventory and Sales System
+[![CI](https://github.com/RaiZahida/Pharma_Care/actions/workflows/ci.yml/badge.svg)](https://github.com/RaiZahida/Pharma_Care/actions/workflows/ci.yml)
 
+**Live app:** https://pharmacare-production-90ef8f87.up.railway.app
 A PHP and MySQL/MariaDB system for a small pharmacy: medicine batches and expiry dates, point of sale, receipts, stock alerts and sales reports.
 
 ![Dashboard with a 7-day sales chart, low stock and expiring batches](docs/screenshots/dashboard.png)
@@ -165,7 +167,11 @@ python3 tests/test_app.py http://localhost:8080
 | Trivy | Checks the Docker setup, and fails on High or Critical vulnerabilities in the app image that have a fix |
 
 Dependabot suggests weekly updates for GitHub Actions and Docker images.
+## Deployment
 
+The app runs on Railway, built from the `Dockerfile`, with a private MySQL database. After each merge to `main`, Railway waits for CI to pass and then deploys the new version. Passwords and keys are stored in Railway's variables, not in the code.
+
+The demo logins do not work on the live app. Password reset and briefing emails are not set up there yet.
 ## Settings
 
 Pharmacy name, address, currency, time zone, near-expiry days and discount rate are in `config.php`. The discount applies to the whole sale; to change how it works, edit `compute_totals()` in `includes/functions.php`.
