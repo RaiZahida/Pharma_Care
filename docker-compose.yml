@@ -32,10 +32,15 @@ services:
     image: pharmacy-inventory-system
     restart: unless-stopped
     init: true
-    command: ["sh", "-c", "while true; do php scripts/send_daily_briefing.php; sleep 300; done"]
+    command: ["sh", "-c", "while true; do php scripts/send_daily_briefing.php; touch /tmp/last-check; sleep 300; done"]
     environment: *app-settings
+    # Healthy while the loop above is still running.
     healthcheck:
-      disable: true
+      test: ["CMD-SHELL", "find /tmp/last-check -mmin -7 | grep -q ."]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
     depends_on:
       db:
         condition: service_healthy

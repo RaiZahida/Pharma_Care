@@ -17,6 +17,8 @@ function page_header(string $title): void
     if (is_admin()) {
         $groups['Stock']['stock/stock_in.php'] = 'Stock In';
         $groups['Manage'] = ['reports/reports.php' => 'Reports', 'stock/suppliers.php' => 'Suppliers'];
+        $waiting = (int) db()->query("SELECT COUNT(*) FROM users WHERE status = 'pending'")->fetchColumn();
+        $groups['Manage']['auth/users.php'] = 'Users' . ($waiting ? ' (' . $waiting . ' waiting)' : '');
     }
     $link = fn($file, $label) => '<a href="' . url($file) . '"' . ($current === $file ? ' class="active" aria-current="page"' : '') . '>' . $label . '</a>';
     echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">';

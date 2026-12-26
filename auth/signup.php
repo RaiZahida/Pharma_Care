@@ -1,5 +1,5 @@
 <?php
-// Create a cashier account.
+// Ask for a cashier account. It works only after an administrator approves it in Users.
 require __DIR__ . '/../config.php';
 if (!empty($_SESSION['user_id'])) redirect('index.php');
 
@@ -34,9 +34,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($check->fetch()) {
                 $error = 'That username or email address is already registered.';
             } else {
-                $insert = $pdo->prepare('INSERT INTO users (username, full_name, email, password_hash, role) VALUES (?, ?, ?, ?, ?)');
-                $insert->execute([$username, $fullName, $email, password_hash($password, PASSWORD_DEFAULT), 'cashier']);
-                flash('Your account has been created. You can now sign in.');
+                $insert = $pdo->prepare('INSERT INTO users (username, full_name, email, password_hash, role, status) VALUES (?, ?, ?, ?, ?, ?)');
+                $insert->execute([$username, $fullName, $email, password_hash($password, PASSWORD_DEFAULT), 'cashier', 'pending']);
+                flash('Your account has been created. You can sign in after an administrator approves it.');
                 redirect('auth/login.php');
             }
         } catch (PDOException $ex) {
@@ -60,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <label>Password <input type="password" name="password" minlength="8" required autocomplete="new-password"></label>
     <label>Confirm password <input type="password" name="confirm_password" minlength="8" required autocomplete="new-password"></label>
     <button class="btn primary full">Create account</button>
-    <p class="muted small">New accounts are assigned the cashier role. An administrator can manage access.</p>
+    <p class="muted small">New accounts are cashier accounts. An administrator must approve yours before you can sign in.</p>
     <p class="small"><a href="<?= url('auth/login.php') ?>">Already have an account? Sign in</a></p>
 </form>
 <script src="<?= url('assets/app.js') ?>?v=5"></script>
