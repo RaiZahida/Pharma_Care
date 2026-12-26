@@ -42,7 +42,6 @@ $button = function (array $u, string $action, string $text, string $class = '', 
     <form method="post"<?= $confirm ? ' onsubmit="return confirm(' . e(json_encode($confirm)) . ')"' : '' ?>><?= csrf_field() ?><input type="hidden" name="user_id" value="<?= (int) $u['id'] ?>"><button class="btn small <?= $class ?>" name="action" value="<?= $action ?>"><?= $text ?></button></form>
 <?php };
 ?>
-<h1>Users</h1>
 <p class="muted">Approve only people who work at the pharmacy. Everyone with an active account can see sales and stock.</p>
 <table>
     <tr><th>Name</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr>

@@ -11,24 +11,26 @@ const SALES_PERIODS = [
     'year' => ['Year', 'last 12 months'],
 ];
 
-/** Current stock, expiry and sales totals used by the signed-in notification bell. */
+/** Names shown for each kind of notification; the rest are counted as "and N more". */
+const NOTIFICATION_NAMES = 2;
+
+/** Current stock, expiry, waiting accounts and today's sales, used by the signed-in notification bell. */
 function notification_summary(PDO $pdo): array
 {
-    $stock = $pdo->query("SELECT COALESCE(SUM(stock = 0), 0) AS out_of_stock,
-            COALESCE(SUM(stock > 0 AND stock <= reorder_level), 0) AS low_stock
-        FROM (
-            SELECT m.id, m.reorder_level,
-                COALESCE(SUM(CASE WHEN b.expiry_date > CURDATE() THEN b.qty_remaining ELSE 0 END), 0) AS stock
-            FROM medicines m LEFT JOIN batches b ON b.medicine_id = m.id
-            WHERE m.is_active = 1
-            GROUP BY m.id
-        ) AS inventory")->fetch();
+    $first = fn(array $rows, callable $text) => array_map($text, array_slice(array_values($rows), 0, NOTIFICATION_NAMES));
 
-    $expiry = $pdo->query("SELECT
-            COALESCE(SUM(CASE WHEN expiry_date <= CURDATE() THEN 1 ELSE 0 END), 0) AS expired,
-            COALESCE(SUM(CASE WHEN expiry_date > CURDATE() THEN 1 ELSE 0 END), 0) AS expiring_soon
-        FROM batches
-        WHERE qty_remaining > 0 AND expiry_date <= CURDATE() + INTERVAL " . (int) NEAR_EXPIRY_DAYS . " DAY")->fetch();
+    $low = array_filter(medicines_with_stock('m.is_active = 1'), fn($m) => $m['stock'] <= $m['reorder_level']);
+    usort($low, fn($a, $b) => $a['stock'] / max(1, $a['reorder_level']) <=> $b['stock'] / max(1, $b['reorder_level']));
+    $out = array_filter($low, fn($m) => $m['stock'] == 0);
+    $low = array_filter($low, fn($m) => $m['stock'] > 0);
+
+    $batches = $pdo->query('SELECT b.batch_no, b.expiry_date, b.qty_remaining, m.generic_name, m.brand_name, m.strength, m.dosage_form, m.unit
+        FROM batches b JOIN medicines m ON m.id = b.medicine_id
+        WHERE b.qty_remaining > 0 AND b.expiry_date <= CURDATE() + INTERVAL ' . (int) NEAR_EXPIRY_DAYS . ' DAY ORDER BY b.expiry_date')->fetchAll();
+    $expired = array_filter($batches, fn($b) => expiry_status($b['expiry_date']) === 'expired');
+    $expiring = array_filter($batches, fn($b) => expiry_status($b['expiry_date']) === 'near');
+
+    $waiting = is_admin() ? $pdo->query("SELECT full_name FROM users WHERE status = 'pending' ORDER BY id")->fetchAll() : [];
 
     $today = new DateTimeImmutable('today');
     $tomorrow = $today->modify('+1 day');
@@ -45,10 +47,16 @@ function notification_summary(PDO $pdo): array
     $items->execute($range);
 
     $summary = [
-        'out_of_stock' => (int) $stock['out_of_stock'],
-        'low_stock' => (int) $stock['low_stock'],
-        'expired' => (int) $expiry['expired'],
-        'expiring_soon' => (int) $expiry['expiring_soon'],
+        'out_of_stock' => count($out),
+        'out_names' => $first($out, 'medicine_label'),
+        'low_stock' => count($low),
+        'low_names' => $first($low, fn($m) => medicine_label($m) . ', ' . $m['stock'] . ' ' . $m['unit'] . ' left'),
+        'expired' => count($expired),
+        'expired_names' => $first($expired, fn($b) => medicine_label($b) . ', batch ' . $b['batch_no']),
+        'expiring_soon' => count($expiring),
+        'expiring_names' => $first($expiring, fn($b) => medicine_label($b) . ', ' . days_to_expiry($b['expiry_date']) . ' days left'),
+        'waiting' => count($waiting),
+        'waiting_names' => $first($waiting, fn($u) => $u['full_name']),
         'items_sold' => (int) $items->fetchColumn(),
         'sales' => (float) $sales['amount'],
     ];

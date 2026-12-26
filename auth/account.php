@@ -116,25 +116,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $displayName = trim((string) $user['full_name']) !== '' ? $user['full_name'] : $user['username'];
 $briefingReady = briefing_installed($pdo);
 $briefingOn = $briefingReady && briefing_is_on($pdo, (int) $user['id']);
-page_header('My Account');
+page_header('My account');
 ?>
-<h1>My account</h1>
-<div class="grid3">
+<div class="grid2 top">
+    <div>
     <section class="panel profile">
         <h2>Your details</h2>
         <dl>
-            <dt>Full name</dt><dd><?= e($displayName) ?></dd>
-            <dt>Username</dt><dd><?= e($user['username']) ?></dd>
-            <dt>Role</dt><dd><?= is_admin() ? 'Administrator' : 'Cashier' ?></dd>
-            <dt>Email</dt><dd><?= e($user['email'] ?: 'No email added') ?></dd>
+            <div><dt>Full name</dt><dd><?= e($displayName) ?></dd></div>
+            <div><dt>Username</dt><dd><?= e($user['username']) ?></dd></div>
+            <div><dt>Role</dt><dd><?= is_admin() ? 'Administrator' : 'Cashier' ?></dd></div>
+            <div><dt>Email</dt><dd><?= e($user['email'] ?: 'No email added') ?></dd></div>
         </dl>
     </section>
-    <div>
     <section class="panel">
         <h2>Daily briefing</h2>
         <p class="muted">Yesterday's sales, low stock and expiring medicines, emailed as a PDF every morning at <?= e(date('g:i A', strtotime(BRIEFING_TIME))) ?>.</p>
         <?php if (!$briefingReady): ?><div class="alert warning">To use this, run <strong>database/upgrade_daily_briefing.sql</strong> once.</div><?php endif; ?>
-        <?php if ($briefingReady && !$user['email']): ?><div class="alert warning">Add your email address below first.</div><?php endif; ?>
+        <?php if ($briefingReady && !$user['email']): ?><div class="alert warning">Add your email address first.</div><?php endif; ?>
         <form method="post" class="form">
             <?= csrf_field() ?><input type="hidden" name="action" value="briefing">
             <label class="check"><input type="checkbox" name="daily_briefing" <?= $briefingOn ? 'checked' : '' ?> <?= $briefingReady && $user['email'] ? '' : 'disabled' ?>> Email me the daily briefing</label>
@@ -146,6 +145,8 @@ page_header('My Account');
             <a class="btn" href="<?= url('reports/briefing.php') ?>">Download today's PDF</a>
         </form>
     </section>
+    </div>
+    <div>
     <section class="panel">
         <h2><?= $user['email'] ? 'Change email address' : 'Add an email address' ?></h2>
         <p class="muted">Password reset links are sent to this address.</p>

@@ -37,7 +37,6 @@ $completed = array_filter($sales, fn($r) => $r['status'] === 'completed');
 
 page_header('Sales');
 ?>
-<h1>Sales</h1>
 <form method="get" class="search">
     <input type="text" name="q" value="<?= e($q) ?>" placeholder="OR number, customer or prescription">
     <label>From <input type="date" name="from" value="<?= e($from) ?>"></label>

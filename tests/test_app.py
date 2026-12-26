@@ -47,15 +47,22 @@ def card(html, label):
     m = re.search(re.escape(label) + r'</span><strong>([^<]+)</strong>', html)
     return m.group(1) if m else None
 
+def content(html):
+    """The page itself, without the menu and the notification panel."""
+    return html.split('<main>', 1)[-1]
+
+def bell(html):
+    return html.split('notification-menu', 1)[-1].split('</details>', 1)[0]
+
 def med_stock(c, name):
     """Sellable stock shown on the Medicines page for the first row matching name."""
     s, html, _ = c.get('/stock/medicines.php?q=' + urllib.parse.quote(name.split(' ')[0]))
-    m = re.search(re.escape(name) + r'.*?<td class="num">[^<]*</td>\s*<td class="num">(\d+)', html, re.S)
+    m = re.search(re.escape(name) + r'.*?<td class="num">[^<]*</td>\s*<td class="num">(\d+)', content(html), re.S)
     return int(m.group(1)) if m else None
 
 def med_id(c, name):
     s, html, _ = c.get('/stock/medicines.php?q=' + urllib.parse.quote(name.split(' ')[0]))
-    m = re.search(re.escape(name) + r'.*?medicine_form\.php\?id=(\d+)', html, re.S)
+    m = re.search(re.escape(name) + r'.*?medicine_form\.php\?id=(\d+)', content(html), re.S)
     return m.group(1) if m else None
 
 def alert(html):
@@ -83,6 +90,13 @@ check('cashier menu hides Reports', 'reports.php' not in html)
 for page in ['/reports/reports.php', '/stock/stock_in.php', '/stock/suppliers.php', '/stock/medicine_form.php']:
     s, html, _ = cashier.get(page)
     check('cashier gets 403 on ' + page, s == 403)
+
+# ---------- Notifications ----------
+s, html, _ = admin.get('/index.php')
+check('bell names the expired batches', 'batch PAR-2607A' in bell(html) and 'Azithromycin 500 mg Tablet' in bell(html))
+check('admin bell shows profit', 'Profit today' in bell(html))
+s, html, _ = cashier.get('/index.php')
+check('cashier bell hides profit and waiting accounts', 'Low stock' in bell(html) and 'Profit' not in bell(html) and 'approval' not in bell(html))
 
 # ---------- Stock rules ----------
 para = med_stock(admin, 'Paracetamol 500 mg Tablet')
@@ -219,7 +233,7 @@ check('unapproved account cannot open the dashboard', 'Sign in' in html and 'Sal
 s, html, _ = cashier.get('/auth/users.php')
 check('cashier gets 403 on /auth/users.php', s == 403)
 s, html, _ = admin.get('/auth/users.php')
-check('admin sees the waiting account', 'Sana Tariq' in html and 'Users (1 waiting)' in html)
+check('admin sees the waiting account', 'Sana Tariq' in content(html) and 'Users (1 waiting)' in html and 'Sana Tariq' in bell(html))
 sana = re.search(r'Sana Tariq.*?name="user_id" value="(\d+)"', html, re.S).group(1)
 s, html, _ = admin.post('/auth/users.php', {'user_id': sana, 'action': 'approve'})
 check('admin approves the account', 'Sana Tariq: approved' in html)

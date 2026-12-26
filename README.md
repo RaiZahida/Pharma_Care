@@ -12,7 +12,7 @@ A PHP and MySQL/MariaDB system for a small pharmacy: medicine batches and expiry
 - **First expiry, first out:** the batch that expires first is sold first, and expired batches are never sold
 - **Prescription checks:** Rx medicines need a prescription reference
 - **Dashboard:** sales for 7 days, a month, 3 months or a year, with low stock and expiry warnings
-- **Notifications:** current out-of-stock, low-stock, expired and expiring batches, plus today's sales totals and administrator-only profit
+- **Notifications:** a bell on every page names the expired, out-of-stock, low-stock and expiring medicines, with today's sales. Administrators also see profit and accounts waiting for approval
 - **Receipts and voids:** printable receipts; voiding a sale returns its items to stock
 - **Reports:** sales, discounts, gross profit and CSV export
 - **Daily briefing:** a PDF of yesterday's sales, low stock and expiring medicines, emailed at 9 AM
@@ -35,6 +35,10 @@ A PHP and MySQL/MariaDB system for a small pharmacy: medicine batches and expiry
 | Daily briefing PDF | My account |
 | --- | --- |
 | ![First page of the daily briefing PDF](docs/screenshots/daily-briefing.png) | ![Account page with the daily briefing setting](docs/screenshots/account.png) |
+
+| Notifications |
+| --- |
+| ![Notification panel naming expired and low stock medicines](docs/screenshots/notifications.png) |
 
 | Users | Sign in |
 | --- | --- |
@@ -162,7 +166,7 @@ python3 tests/test_app.py http://localhost:8080
 | Check | What it does |
 | --- | --- |
 | PHP checks | Finds syntax errors and runs the 38 unit tests with MariaDB |
-| Docker | Builds the app, starts it, runs the 84 app tests and checks that private files are not public |
+| Docker | Builds the app, starts it, runs the 87 app tests and checks that private files are not public |
 | Gitleaks | Looks for passwords and keys in the whole Git history |
 | Trivy | Checks the Docker setup, and fails on High or Critical vulnerabilities in the app image that have a fix |
 
@@ -172,9 +176,9 @@ Dependabot suggests weekly updates for GitHub Actions and Docker images.
 The app runs on Railway, built from the `Dockerfile`, with a private MySQL database. After each merge to `main`, Railway waits for CI to pass and then deploys the new version. Passwords and keys are stored in Railway's variables, not in the code.
 
 The demo logins do not work on the live app. Password reset and briefing emails are not set up there yet.
+
 ## Settings
 
 Pharmacy name, address, currency, time zone, near-expiry days and discount rate are in `config.php`. The discount applies to the whole sale; to change how it works, edit `compute_totals()` in `includes/functions.php`.
 
 Free to use for learning, school projects and as a starting point for your own system.
-# Pharma_Care

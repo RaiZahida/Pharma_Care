@@ -178,7 +178,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Forgot Password - <?= e(SITE_NAME) ?></title>
-    <link rel="stylesheet" href="<?= url('assets/style.css') ?>?v=5">
+    <link rel="stylesheet" href="<?= url('assets/style.css') ?>?v=7">
 </head>
 
 <body class="login-page">
@@ -219,6 +219,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 </form>
 
-<script src="<?= url('assets/app.js') ?>?v=5"></script>
+<script src="<?= url('assets/app.js') ?>?v=7"></script>
 </body>
 </html>

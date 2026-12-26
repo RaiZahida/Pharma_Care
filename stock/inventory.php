@@ -36,9 +36,8 @@ $batches = $pdo->query("SELECT b.*, m.generic_name, m.brand_name, m.strength, m.
 $value = $pdo->query('SELECT COALESCE(SUM(qty_remaining * cost_price), 0) FROM batches WHERE qty_remaining > 0 AND expiry_date > CURDATE()')->fetchColumn();
 $adj = $pdo->query('SELECT a.*, b.batch_no, m.generic_name, m.brand_name, m.strength, m.dosage_form, u.full_name FROM adjustments a
     JOIN batches b ON b.id = a.batch_id JOIN medicines m ON m.id = b.medicine_id LEFT JOIN users u ON u.id = a.user_id ORDER BY a.created_at DESC LIMIT 10')->fetchAll();
-page_header('Inventory');
+page_header('Inventory by Batch', '<p class="muted">Stock value at cost (unexpired): <strong>' . money($value) . '</strong></p>');
 ?>
-<div class="title-row"><h1>Inventory by Batch</h1><p class="muted">Stock value at cost (unexpired): <strong><?= money($value) ?></strong></p></div>
 <div class="tabs">
     <?php foreach (['all' => 'All batches in stock', 'expiring' => 'Expired + expiring in ' . NEAR_EXPIRY_DAYS . ' days', 'expired' => 'Expired only', 'near' => 'Expiring within ' . NEAR_EXPIRY_DAYS . ' days'] as $k => $label): ?>
         <a class="btn small <?= $filter === $k ? 'primary' : '' ?>" href="?filter=<?= $k ?>"><?= e($label) ?></a>
