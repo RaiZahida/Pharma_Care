@@ -36,8 +36,11 @@ footer { color: var(--soft); font-size: 13px; padding: 12px 32px 24px; }
 .notification-count { position: absolute; top: -5px; right: -5px; min-width: 19px; height: 19px; padding: 0 4px; border-radius: 10px; background: var(--red); color: #fff; font-size: 12px; font-weight: 700; line-height: 19px; text-align: center; }
 .notification-menu { position: absolute; top: calc(100% + 8px); right: 0; width: min(360px, calc(100vw - 32px)); padding: 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); box-shadow: 0 8px 24px rgba(12, 40, 33, .18); }
 .notification-menu h2 { margin: 0 0 6px; }
-.notification-row { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 9px 4px; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.notification-form { margin: 0; border-top: 1px solid var(--line); }
+.notification-row { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; padding: 9px 4px; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
 .notification-row:hover { background: var(--mint); }
+.notification-row.seen { color: var(--soft); opacity: .65; }
+.notification-row.seen .notification-copy strong, .notification-row.seen .notification-value { color: var(--soft); }
 .notification-icon { width: 22px; height: 22px; }
 .notification-icon circle { stroke: none; }
 .notification-icon path { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

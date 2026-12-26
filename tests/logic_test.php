@@ -114,5 +114,22 @@ check('csv_safe neutralizes =HYPERLINK()', csv_safe('=HYPERLINK("x")') === "'=HY
 check('csv_safe leaves normal text', csv_safe('Paracetamol') === 'Paracetamol');
 check('or_number pads to 6 digits', or_number(42) === 'OR-000042');
 
+// ---- Notification seen state ----
+$_SESSION['user_id'] = 1;
+$_SESSION['notification_seen'] = [];
+$alertItems = [
+    'out_of_stock' => [10, 11],
+    'low_stock' => [20],
+    'expired' => [30],
+    'expiring_soon' => [40],
+];
+check('notification badge initially counts all current alert items', array_sum(notification_unread_counts($alertItems)) === 5);
+notification_mark_seen($alertItems, 'out_of_stock');
+check('marking one alert seen removes its item IDs from the unread count', notification_unread_counts($alertItems)['out_of_stock'] === 0);
+$alertItems['out_of_stock'][] = 12;
+check('a newly added item in a seen alert is unread while the row count grows', notification_unread_counts($alertItems)['out_of_stock'] === 1 && count($alertItems['out_of_stock']) === 3);
+$_SESSION['user_id'] = 2;
+check('notification seen state is isolated by user', notification_unread_counts($alertItems)['out_of_stock'] === 3);
+
 echo "\n$passed passed, $failed failed\n";
 exit($failed ? 1 : 0);

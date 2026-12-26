@@ -10,11 +10,13 @@ A PHP and MySQL/MariaDB system for a small pharmacy: medicine batches and expiry
 - **First expiry, first out:** the batch that expires first is sold first, and expired batches are never sold
 - **Prescription checks:** Rx medicines need a prescription reference
 - **Dashboard:** sales for 7 days, a month, 3 months or a year, with low stock and expiry warnings
-- **Notifications:** current out-of-stock, low-stock, expired and expiring batches, plus today's sales totals and administrator-only profit
+- **Notifications:** current out-of-stock, low-stock, expired and expiring batches with per-user unread counts, plus today's sales totals and administrator-only profit
 - **Receipts and voids:** printable receipts; voiding a sale returns its items to stock
 - **Reports:** sales, discounts, gross profit and CSV export
 - **Daily briefing:** a PDF of yesterday's sales, low stock and expiring medicines, emailed at 9 AM
 - **Accounts:** administrator and cashier roles, sign up, and password reset by email
+
+Notification read state is kept in the signed-in user's PHP session, not in the database. It is limited to that session and browser: it is cleared when you sign out or the session expires, and it does not sync across devices or separate browser sessions. Session expiry is controlled by your PHP session configuration; multi-server deployments need shared PHP session storage for consistent state.
 
 ## Screenshots
 

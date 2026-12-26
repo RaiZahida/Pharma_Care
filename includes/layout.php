@@ -20,7 +20,7 @@ function page_header(string $title): void
     }
     $link = fn($file, $label) => '<a href="' . url($file) . '"' . ($current === $file ? ' class="active" aria-current="page"' : '') . '>' . $label . '</a>';
     echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">';
-    echo '<title>' . e($title) . ' - ' . e(SITE_NAME) . '</title><link rel="stylesheet" href="' . url('assets/style.css') . '?v=6"></head><body>';
+    echo '<title>' . e($title) . ' - ' . e(SITE_NAME) . '</title><link rel="stylesheet" href="' . url('assets/style.css') . '?v=7"></head><body>';
     echo '<div class="app"><header class="sidebar"><a class="brand" href="' . url('index.php') . '">&#10010; PharmaCare</a><nav aria-label="Main menu">';
     foreach ($groups as $name => $links) {
         echo '<p>' . $name . '</p>';
@@ -36,25 +36,28 @@ function page_header(string $title): void
 function notification_bell(): string
 {
     $summary = notification_summary(db());
-    $alerts = $summary['out_of_stock'] + $summary['low_stock'] + $summary['expired'] + $summary['expiring_soon'];
+    $unread = notification_unread_counts($summary['alert_items']);
+    $alerts = array_sum($unread);
     $today = date('Y-m-d');
     $todaySalesUrl = url('sales/sales.php?from=' . $today . '&to=' . $today);
     $rows = [
-        ['Out of stock', 'No sellable stock remaining', $summary['out_of_stock'], 'danger', url('stock/medicines.php?stock=out')],
-        ['Low stock', 'At or below the reorder level', $summary['low_stock'], 'warning', url('stock/medicines.php?stock=low_only')],
-        ['Expired', 'Expired batches still on the shelf', $summary['expired'], 'danger', url('stock/inventory.php?filter=expired')],
-        ['Expiring soon', 'Batches nearing their expiry date', $summary['expiring_soon'], 'warning', url('stock/inventory.php?filter=near')],
+        ['out_of_stock', 'Out of stock', 'No sellable stock remaining', $summary['out_of_stock'], 'danger'],
+        ['low_stock', 'Low stock', 'At or below the reorder level', $summary['low_stock'], 'warning'],
+        ['expired', 'Expired', 'Expired batches still on the shelf', $summary['expired'], 'danger'],
+        ['expiring_soon', 'Expiring soon', 'Batches nearing their expiry date', $summary['expiring_soon'], 'warning'],
     ];
-
-    $html = '<details class="notification-dropdown"><summary class="notification-bell" aria-label="Notifications, ' . $alerts . ' alerts">';
+    $html = '<details class="notification-dropdown"><summary class="notification-bell" aria-label="Notifications, ' . $alerts . ' unread alerts">';
     $html .= '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>';
     if ($alerts > 0) $html .= '<span class="notification-count">' . $alerts . '</span>';
     $html .= '</summary><div class="notification-menu"><h2>Notifications</h2><div class="notification-alerts">';
-    foreach ($rows as [$label, $subtitle, $value, $tone, $href]) {
-        $html .= '<a class="notification-row" href="' . e($href) . '">';
+    foreach ($rows as [$type, $label, $subtitle, $value, $tone]) {
+        $seenClass = $unread[$type] === 0 ? ' seen' : '';
+        $html .= '<form class="notification-form" method="post" action="' . e(url('notification_seen.php')) . '">';
+        $html .= csrf_field() . '<input type="hidden" name="alert" value="' . e($type) . '">';
+        $html .= '<button class="notification-row' . $seenClass . '" type="submit">';
         $html .= '<svg class="notification-icon ' . $tone . '" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 7v6m0 4h.01"/></svg>';
         $html .= '<span class="notification-copy"><strong>' . e($label) . '</strong><small>' . e($subtitle) . '</small></span>';
-        $html .= '<b class="notification-value">' . e($value) . '</b></a>';
+        $html .= '<b class="notification-value">' . e($value) . '</b></button></form>';
     }
     $html .= '</div><section class="notification-summary"><h3>Today\'s summary</h3><div class="notification-summary-grid">';
     $summaryRows = [
