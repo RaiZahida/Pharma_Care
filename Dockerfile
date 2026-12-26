@@ -23,6 +23,9 @@ COPY includes/ /var/www/html/includes/
 COPY lib/ /var/www/html/lib/
 COPY scripts/ /var/www/html/scripts/
 
+# Make our files readable by www-data, whatever their permissions were on the computer that built this.
+RUN chmod -R a+rX /var/www/html /etc/apache2/ports.conf /etc/apache2/sites-available "$PHP_INI_DIR/conf.d"
+
 # Run without root, so the app listens on 8080 instead of 80.
 USER www-data
 EXPOSE 8080
