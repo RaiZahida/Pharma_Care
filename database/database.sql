@@ -4,7 +4,7 @@
 CREATE DATABASE IF NOT EXISTS pharmacy_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE pharmacy_db;
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS briefing_subscribers, password_reset_attempts, password_resets, sale_items, sales, adjustments, batches, medicines, suppliers, categories, users;
+DROP TABLE IF EXISTS login_attempts, briefing_subscribers, password_reset_attempts, password_resets, sale_items, sales, adjustments, batches, medicines, suppliers, categories, users;
 SET FOREIGN_KEY_CHECKS = 1;
 
 CREATE TABLE users (
@@ -13,7 +13,8 @@ CREATE TABLE users (
   full_name VARCHAR(100) NOT NULL,
   email VARCHAR(190) NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
-  role ENUM('admin','cashier') NOT NULL DEFAULT 'cashier'
+  role ENUM('admin','cashier') NOT NULL DEFAULT 'cashier',
+  status ENUM('pending','active','disabled') NOT NULL DEFAULT 'pending'
 ) ENGINE=InnoDB;
 
 CREATE TABLE categories (
@@ -138,10 +139,19 @@ CREATE TABLE briefing_subscribers (
   CONSTRAINT fk_briefing_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+CREATE TABLE login_attempts (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  account_hash CHAR(64) NOT NULL,
+  address_hash CHAR(64) NOT NULL,
+  attempted_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_login_account (account_hash, attempted_at),
+  INDEX idx_login_address (address_hash, attempted_at)
+) ENGINE=InnoDB;
+
 -- ---------------- Sample data ----------------
-INSERT INTO users (id, username, full_name, password_hash, role) VALUES
-(1, 'admin', 'Pharmacist Liza Ramos', '$2y$12$X.5qDFrSyDEePZVWyy5.UuL1j.sGgcC7FgQIPVWAfB0r29H47OxDC', 'admin'),
-(2, 'cashier', 'Mark Villanueva', '$2y$12$rdJoaVmHXjWnOBrl1erhsurOIggaV2TSFfufwmXUa4Bweyyci4VbC', 'cashier');
+INSERT INTO users (id, username, full_name, password_hash, role, status) VALUES
+(1, 'admin', 'Pharmacist Liza Ramos', '$2y$12$X.5qDFrSyDEePZVWyy5.UuL1j.sGgcC7FgQIPVWAfB0r29H47OxDC', 'admin', 'active'),
+(2, 'cashier', 'Mark Villanueva', '$2y$12$rdJoaVmHXjWnOBrl1erhsurOIggaV2TSFfufwmXUa4Bweyyci4VbC', 'cashier', 'active');
 
 INSERT INTO categories (id, name) VALUES
 (1, 'Analgesics / Antipyretics'),

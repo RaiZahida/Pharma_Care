@@ -14,7 +14,7 @@ A PHP and MySQL/MariaDB system for a small pharmacy: medicine batches and expiry
 - **Receipts and voids:** printable receipts; voiding a sale returns its items to stock
 - **Reports:** sales, discounts, gross profit and CSV export
 - **Daily briefing:** a PDF of yesterday's sales, low stock and expiring medicines, emailed at 9 AM
-- **Accounts:** administrator and cashier roles, sign up, and password reset by email
+- **Accounts:** administrator and cashier roles, sign up with administrator approval, and password reset by email
 
 ## Screenshots
 
@@ -34,9 +34,9 @@ A PHP and MySQL/MariaDB system for a small pharmacy: medicine batches and expiry
 | --- | --- |
 | ![First page of the daily briefing PDF](docs/screenshots/daily-briefing.png) | ![Account page with the daily briefing setting](docs/screenshots/account.png) |
 
-| Sign in |
-| --- |
-| ![Sign in page](docs/screenshots/login.png) |
+| Users | Sign in |
+| --- | --- |
+| ![Users page with an account waiting for approval](docs/screenshots/users.png) | ![Sign in page](docs/screenshots/login.png) |
 
 The screenshots show the sample data in `database/database.sql`.
 
@@ -110,7 +110,7 @@ The first saves the PDF without sending. The second sends it now to everyone who
 | Folder or file | What is in it |
 | --- | --- |
 | `index.php` | Dashboard |
-| `auth/` | Sign in, sign up, password reset, my account |
+| `auth/` | Sign in, sign up, password reset, my account, users |
 | `sales/` | Point of sale, sales list, receipt |
 | `stock/` | Medicines, batches, stock in, suppliers |
 | `reports/` | Sales report and briefing download |
@@ -128,7 +128,16 @@ The first saves the PDF without sending. The second sends it now to everyone who
 | Administrator | `admin` | `admin123` |
 | Cashier | `cashier` | `cashier123` |
 
-These are for sample data only. Change them before putting the app online. The sign-up page is open to anyone and creates cashier accounts.
+These are for sample data only. **Change both passwords in My account before putting the app online.**
+
+## Security
+
+- **New accounts wait for approval.** An administrator approves or rejects them in **Users**, and can turn accounts off there.
+- **Wrong passwords are limited.** After 5 for one account from one place, sign-in is refused for 15 minutes.
+- **Changing a password or turning an account off** signs that person out on every device.
+- Passwords are stored as bcrypt hashes, forms carry a one-time token, and database queries use prepared statements.
+
+On an older database, run `database/upgrade_security.sql` once. It keeps all data.
 
 ## Tests
 
@@ -151,7 +160,7 @@ python3 tests/test_app.py http://localhost:8080
 | Check | What it does |
 | --- | --- |
 | PHP checks | Finds syntax errors and runs the 38 unit tests with MariaDB |
-| Docker | Builds the app, starts it, runs the 65 app tests and checks that private files are not public |
+| Docker | Builds the app, starts it, runs the 84 app tests and checks that private files are not public |
 | Gitleaks | Looks for passwords and keys in the whole Git history |
 | Trivy | Checks the Docker setup, and fails on High or Critical vulnerabilities in the app image that have a fix |
 

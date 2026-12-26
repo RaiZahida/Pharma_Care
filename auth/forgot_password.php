@@ -81,7 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Same response is shown for registered and unregistered emails.
             $stmt = $pdo->prepare(
                 'SELECT id, email FROM users
-                 WHERE LOWER(email) = LOWER(?)
+                 WHERE LOWER(email) = LOWER(?) AND status = "active"
                  LIMIT 1'
             );
 

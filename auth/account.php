@@ -1,5 +1,5 @@
 <?php
-// My account: profile details, email address and the daily briefing setting.
+// My account: profile details, email address, password and the daily briefing setting.
 require __DIR__ . '/../config.php';
 require_login();
 
@@ -45,6 +45,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 flash('The briefing could not be sent. Check the email (SMTP) settings in config.local.php.', 'error');
             }
+        }
+        redirect('auth/account.php');
+    }
+    if (($_POST['action'] ?? '') === 'password') {
+        $new = (string) ($_POST['new_password'] ?? '');
+        $find = $pdo->prepare('SELECT * FROM users WHERE id = ?');
+        $find->execute([(int) $user['id']]);
+        $row = $find->fetch();
+        if (!password_verify((string) ($_POST['current_password'] ?? ''), $row['password_hash'])) {
+            flash('The current password is incorrect. Your password was not changed.', 'error');
+        } elseif (strlen($new) < 8) {
+            flash('The new password must contain at least 8 characters.', 'error');
+        } elseif ($new !== ($_POST['confirm_password'] ?? '')) {
+            flash('The new passwords do not match.', 'error');
+        } elseif (password_verify($new, $row['password_hash'])) {
+            flash('Choose a password that is different from the current one.', 'error');
+        } else {
+            $row['password_hash'] = password_hash($new, PASSWORD_DEFAULT);
+            $pdo->prepare('UPDATE users SET password_hash = ? WHERE id = ?')->execute([$row['password_hash'], (int) $user['id']]);
+            sign_in($row);   // stay signed in here; every other device is signed out
+            flash('Password changed. Other devices have been signed out.');
         }
         redirect('auth/account.php');
     }
@@ -135,6 +156,16 @@ page_header('My Account');
             <label>New email address <input type="email" name="email" maxlength="190" value="<?= e($email) ?>" placeholder="name@example.com" required autocomplete="email"></label>
             <label>Current password <input type="password" name="current_password" required autocomplete="current-password"></label>
             <button class="btn primary">Save email</button>
+        </form>
+    </section>
+    <section class="panel">
+        <h2>Change password</h2>
+        <form method="post" class="form">
+            <?= csrf_field() ?><input type="hidden" name="action" value="password">
+            <label>Current password <input type="password" name="current_password" required autocomplete="current-password"></label>
+            <label>New password <input type="password" name="new_password" minlength="8" required autocomplete="new-password"></label>
+            <label>Repeat new password <input type="password" name="confirm_password" minlength="8" required autocomplete="new-password"></label>
+            <button class="btn primary">Change password</button>
         </form>
     </section>
     </div>

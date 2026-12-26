@@ -104,7 +104,7 @@ function briefing_send_all(PDO $pdo, bool $resend = false): array
     $result = ['sent' => 0, 'failed' => 0];
     $today = date('Y-m-d');
     $s = $pdo->prepare("SELECT b.user_id, b.last_sent_on, u.email FROM briefing_subscribers b JOIN users u ON u.id = b.user_id
-        WHERE u.email IS NOT NULL AND u.email <> '' AND (? = 1 OR b.last_sent_on IS NULL OR b.last_sent_on < ?)");
+        WHERE u.status = 'active' AND u.email IS NOT NULL AND u.email <> '' AND (? = 1 OR b.last_sent_on IS NULL OR b.last_sent_on < ?)");
     $s->execute([(int) $resend, $today]);
     $people = $s->fetchAll();
     if (!$people) return $result;
