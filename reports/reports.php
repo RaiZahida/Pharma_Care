@@ -43,9 +43,8 @@ if (($_GET['export'] ?? '') === 'csv') {
     }
     exit;
 }
-page_header('Reports');
+page_header('Sales Report');
 ?>
-<h1>Sales Report</h1>
 <form method="get" class="search">
     <label>From <input type="date" name="from" value="<?= e($from) ?>"></label>
     <label>To <input type="date" name="to" value="<?= e($to) ?>"></label>

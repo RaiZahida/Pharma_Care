@@ -47,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 ?>
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Create Account - <?= e(SITE_NAME) ?></title><link rel="stylesheet" href="<?= url('assets/style.css') ?>?v=5"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Create Account - <?= e(SITE_NAME) ?></title><link rel="stylesheet" href="<?= url('assets/style.css') ?>?v=7"></head>
 <body class="login-page">
 <form method="post" class="login-box" autocomplete="on">
     <h1>&#10010; PharmaCare</h1>
@@ -63,6 +63,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <p class="muted small">New accounts are cashier accounts. An administrator must approve yours before you can sign in.</p>
     <p class="small"><a href="<?= url('auth/login.php') ?>">Already have an account? Sign in</a></p>
 </form>
-<script src="<?= url('assets/app.js') ?>?v=5"></script>
+<script src="<?= url('assets/app.js') ?>?v=7"></script>
 </body>
 </html>

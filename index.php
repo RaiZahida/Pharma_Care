@@ -22,9 +22,8 @@ $max = max(1, max(array_column($bars, 'amount')));
 $best = array_search(max(array_column($bars, 'amount')), array_column($bars, 'amount'), true);
 $recent = $pdo->query("SELECT s.*, u.full_name FROM sales s LEFT JOIN users u ON u.id = s.user_id ORDER BY s.sold_at DESC, s.id DESC LIMIT 6")->fetchAll();
 
-page_header('Dashboard');
+page_header('Dashboard', '<a class="btn primary" href="' . url('sales/pos.php') . '">New sale</a>');
 ?>
-<div class="title-row"><h1>Dashboard</h1><a class="btn primary" href="<?= url('sales/pos.php') ?>">New sale</a></div>
 <div class="cards">
     <div class="card"><span>Sales today</span><strong><?= money($today['amount']) ?></strong></div>
     <div class="card"><span>Transactions today</span><strong><?= (int) $today['n'] ?></strong></div>

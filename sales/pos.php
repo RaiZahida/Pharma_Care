@@ -95,7 +95,6 @@ $totals = compute_totals($lines, $discountType);
 
 page_header('Point of Sale');
 ?>
-<h1>Point of Sale</h1>
 <?php if ($error): ?><div class="alert error"><?= e($error) ?></div><?php endif; ?>
 <div class="grid3 pos">
     <div>
