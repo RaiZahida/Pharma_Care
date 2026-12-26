@@ -1,4 +1,4 @@
-FROM php:8.4-apache
+FROM php:8.6-apache
 
 # Security updates for the base image, then the MySQL driver.
 RUN apt-get update \
