@@ -18,9 +18,9 @@ $f = flash();
 ?>
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><?= or_number((int) $sale['id']) ?> - <?= e(SITE_NAME) ?></title><link rel="stylesheet" href="<?= url('assets/style.css') ?>?v=5"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><?= or_number((int) $sale['id']) ?> - <?= e(SITE_NAME) ?></title><link rel="stylesheet" href="<?= url('assets/style.css') ?>?v=6"></head>
 <body class="receipt-page">
-<div class="receipt-tools no-print"><a class="btn" href="<?= url('sales/pos.php') ?>">New sale</a><a class="btn" href="<?= url('sales/sales.php') ?>">Sales list</a><button class="btn primary" onclick="window.print()">Print receipt</button></div>
+<div class="receipt-topbar no-print"><div class="receipt-tools"><a class="btn" href="<?= url('sales/pos.php') ?>">New sale</a><a class="btn" href="<?= url('sales/sales.php') ?>">Sales list</a><button class="btn primary" id="print-receipt">Print receipt</button></div><?= notification_bell() ?></div>
 <?php if ($f): ?><div class="alert receipt-msg no-print <?= e($f['type']) ?>"><?= e($f['msg']) ?></div><?php endif; ?>
 <div class="receipt">
     <div class="head">
@@ -52,5 +52,6 @@ $f = flash();
     </table>
     <p class="fine">Thank you! Please keep this receipt. Ask your pharmacist about the proper use of your medicines.</p>
 </div>
+<script src="<?= url('assets/app.js') ?>?v=6"></script>
 </body>
 </html>

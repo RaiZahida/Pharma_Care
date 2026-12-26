@@ -29,6 +29,7 @@ $filter = $_GET['filter'] ?? 'all';
 $where = 'b.qty_remaining > 0';
 if ($filter === 'expiring') $where .= ' AND b.expiry_date <= CURDATE() + INTERVAL ' . (int) NEAR_EXPIRY_DAYS . ' DAY';
 if ($filter === 'expired') $where .= ' AND b.expiry_date <= CURDATE()';
+if ($filter === 'near') $where .= ' AND b.expiry_date > CURDATE() AND b.expiry_date <= CURDATE() + INTERVAL ' . (int) NEAR_EXPIRY_DAYS . ' DAY';
 $batches = $pdo->query("SELECT b.*, m.generic_name, m.brand_name, m.strength, m.dosage_form, m.unit, s.name AS supplier
     FROM batches b JOIN medicines m ON m.id = b.medicine_id LEFT JOIN suppliers s ON s.id = b.supplier_id
     WHERE $where ORDER BY b.expiry_date, m.generic_name")->fetchAll();
@@ -39,7 +40,7 @@ page_header('Inventory');
 ?>
 <div class="title-row"><h1>Inventory by Batch</h1><p class="muted">Stock value at cost (unexpired): <strong><?= money($value) ?></strong></p></div>
 <div class="tabs">
-    <?php foreach (['all' => 'All batches in stock', 'expiring' => 'Expired + expiring in ' . NEAR_EXPIRY_DAYS . ' days', 'expired' => 'Expired only'] as $k => $label): ?>
+    <?php foreach (['all' => 'All batches in stock', 'expiring' => 'Expired + expiring in ' . NEAR_EXPIRY_DAYS . ' days', 'expired' => 'Expired only', 'near' => 'Expiring within ' . NEAR_EXPIRY_DAYS . ' days'] as $k => $label): ?>
         <a class="btn small <?= $filter === $k ? 'primary' : '' ?>" href="?filter=<?= $k ?>"><?= e($label) ?></a>
     <?php endforeach; ?>
 </div>

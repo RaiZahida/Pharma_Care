@@ -14,3 +14,22 @@ document.querySelectorAll('input[type=password]').forEach(input => {
         button.setAttribute('aria-label', (show ? 'Hide' : 'Show') + ' password');
     });
 });
+
+const notificationDropdowns = document.querySelectorAll('.notification-dropdown');
+document.addEventListener('click', event => {
+    notificationDropdowns.forEach(dropdown => {
+        if (dropdown.open && !dropdown.contains(event.target)) dropdown.open = false;
+    });
+}, true);
+
+document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    notificationDropdowns.forEach(dropdown => {
+        if (!dropdown.open) return;
+        dropdown.open = false;
+        dropdown.querySelector('summary').focus();
+    });
+});
+
+const printReceipt = document.querySelector('#print-receipt');
+if (printReceipt) printReceipt.addEventListener('click', () => window.print());

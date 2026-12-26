@@ -11,6 +11,61 @@ const SALES_PERIODS = [
     'year' => ['Year', 'last 12 months'],
 ];
 
+/** Current stock, expiry and sales totals used by the signed-in notification bell. */
+function notification_summary(PDO $pdo): array
+{
+    $stock = $pdo->query("SELECT COALESCE(SUM(stock = 0), 0) AS out_of_stock,
+            COALESCE(SUM(stock > 0 AND stock <= reorder_level), 0) AS low_stock
+        FROM (
+            SELECT m.id, m.reorder_level,
+                COALESCE(SUM(CASE WHEN b.expiry_date > CURDATE() THEN b.qty_remaining ELSE 0 END), 0) AS stock
+            FROM medicines m LEFT JOIN batches b ON b.medicine_id = m.id
+            WHERE m.is_active = 1
+            GROUP BY m.id
+        ) AS inventory")->fetch();
+
+    $expiry = $pdo->query("SELECT
+            COALESCE(SUM(CASE WHEN expiry_date <= CURDATE() THEN 1 ELSE 0 END), 0) AS expired,
+            COALESCE(SUM(CASE WHEN expiry_date > CURDATE() THEN 1 ELSE 0 END), 0) AS expiring_soon
+        FROM batches
+        WHERE qty_remaining > 0 AND expiry_date <= CURDATE() + INTERVAL " . (int) NEAR_EXPIRY_DAYS . " DAY")->fetch();
+
+    $today = new DateTimeImmutable('today');
+    $tomorrow = $today->modify('+1 day');
+    $range = [$today->format('Y-m-d H:i:s'), $tomorrow->format('Y-m-d H:i:s')];
+
+    $sales = $pdo->prepare("SELECT COALESCE(SUM(total), 0) AS amount
+        FROM sales WHERE status = 'completed' AND sold_at >= ? AND sold_at < ?");
+    $sales->execute($range);
+    $sales = $sales->fetch();
+
+    $items = $pdo->prepare("SELECT COALESCE(SUM(si.qty), 0)
+        FROM sale_items si JOIN sales s ON s.id = si.sale_id
+        WHERE s.status = 'completed' AND s.sold_at >= ? AND s.sold_at < ?");
+    $items->execute($range);
+
+    $summary = [
+        'out_of_stock' => (int) $stock['out_of_stock'],
+        'low_stock' => (int) $stock['low_stock'],
+        'expired' => (int) $expiry['expired'],
+        'expiring_soon' => (int) $expiry['expiring_soon'],
+        'items_sold' => (int) $items->fetchColumn(),
+        'sales' => (float) $sales['amount'],
+    ];
+
+    if (is_admin()) {
+        $cost = $pdo->prepare("SELECT COALESCE(SUM(si.qty * b.cost_price), 0)
+            FROM sale_items si
+            JOIN sales s ON s.id = si.sale_id
+            JOIN batches b ON b.id = si.batch_id
+            WHERE s.status = 'completed' AND s.sold_at >= ? AND s.sold_at < ?");
+        $cost->execute($range);
+        $summary['profit'] = (float) $sales['amount'] - (float) $cost->fetchColumn();
+    }
+
+    return $summary;
+}
+
 /**
  * Completed sales split into bars of a day, a week (quarter) or a calendar month (year).
  * Returns [['start' => date, 'end' => date, 'label' => .., 'name' => .., 'amount' => .., 'n' => ..], ...].

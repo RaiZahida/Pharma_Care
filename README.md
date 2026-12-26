@@ -10,6 +10,7 @@ A PHP and MySQL/MariaDB system for a small pharmacy: medicine batches and expiry
 - **First expiry, first out:** the batch that expires first is sold first, and expired batches are never sold
 - **Prescription checks:** Rx medicines need a prescription reference
 - **Dashboard:** sales for 7 days, a month, 3 months or a year, with low stock and expiry warnings
+- **Notifications:** current out-of-stock, low-stock, expired and expiring batches, plus today's sales totals and administrator-only profit
 - **Receipts and voids:** printable receipts; voiding a sale returns its items to stock
 - **Reports:** sales, discounts, gross profit and CSV export
 - **Daily briefing:** a PDF of yesterday's sales, low stock and expiring medicines, emailed at 9 AM
