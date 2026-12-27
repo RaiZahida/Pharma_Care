@@ -39,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 ?>
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Login - <?= e(SITE_NAME) ?></title><link rel="stylesheet" href="<?= url('assets/style.css') ?>?v=7"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Login - <?= e(SITE_NAME) ?></title><link rel="stylesheet" href="<?= url('assets/style.css') ?>?v=8"></head>
 <body class="login-page">
 <form method="post" class="login-box">
     <h1>&#10010; PharmaCare</h1>
@@ -53,6 +53,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <p class="small"><a href="<?= url('auth/forgot_password.php') ?>">Forgot your password?</a></p>
     <p class="small"><a href="<?= url('auth/signup.php') ?>">New member? Create an account</a></p>
 </form>
-<script src="<?= url('assets/app.js') ?>?v=7"></script>
+<script src="<?= url('assets/app.js') ?>?v=8"></script>
 </body>
 </html>

@@ -40,11 +40,13 @@ footer { color: var(--soft); font-size: 13px; padding: 12px 32px 24px; }
 .notification-count { position: absolute; top: -8px; right: -8px; min-width: 22px; height: 22px; padding: 0 5px; border: 2px solid var(--paper); border-radius: 11px; background: var(--red); color: #fff; font-size: 12px; font-weight: 700; line-height: 18px; text-align: center; }
 .notification-menu { position: absolute; top: calc(100% + 10px); right: 0; width: min(420px, calc(100vw - 32px)); max-height: calc(100vh - 96px); overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); box-shadow: 0 12px 32px rgba(12, 40, 33, .22); }
 .notification-head { display: flex; justify-content: space-between; align-items: baseline; padding: 16px 18px 12px; } .notification-head h2 { margin: 0; } .notification-head span { color: var(--soft); font-size: 14px; }
-.notification-row { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; padding: 12px 18px; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.notification-row { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; width: 100%; padding: 12px 18px; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.notification-form { margin: 0; }
 .notification-row:hover { background: #f7fbf9; } .notification-row:hover strong { text-decoration: underline; } .notification-row:focus-visible { outline-offset: -3px; }
 .notification-row b { display: grid; place-items: center; height: 40px; border-radius: 6px; font-size: 17px; font-variant-numeric: tabular-nums; }
 .notification-row.danger b { background: var(--red-bg); color: var(--red); } .notification-row.warning b { background: var(--amber-bg); color: var(--amber); } .notification-row.info b { background: var(--rx-bg); color: var(--rx); }
 .notification-row strong, .notification-row small { display: block; } .notification-row strong { font-size: 15px; } .notification-row small { font-size: 13px; line-height: 1.5; color: #3d544d; } .notification-row .notification-more { color: var(--soft); }
+.notification-row.seen b { background: var(--page); color: var(--soft); } .notification-row.seen strong { color: var(--soft); font-weight: 400; } .notification-row.seen small { color: var(--soft); }
 .notification-empty { margin: 0; padding: 18px; border-top: 1px solid var(--line); color: var(--soft); }
 .notification-summary { display: flex; border-top: 1px solid var(--line); background: var(--page); }
 .notification-summary a { flex: 1; padding: 12px 8px 12px 18px; color: var(--ink); text-decoration: none; } .notification-summary a:hover strong { text-decoration: underline; }

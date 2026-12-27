@@ -13,7 +13,7 @@ COPY docker/ports.conf /etc/apache2/ports.conf
 COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf
 
 # Only the app itself. The database folder, tests and private settings stay out.
-COPY index.php config.php /var/www/html/
+COPY index.php config.php notification_seen.php /var/www/html/
 COPY assets/ /var/www/html/assets/
 COPY auth/ /var/www/html/auth/
 COPY sales/ /var/www/html/sales/

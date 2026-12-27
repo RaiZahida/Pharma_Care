@@ -11,6 +11,71 @@ const SALES_PERIODS = [
     'year' => ['Year', 'last 12 months'],
 ];
 
+/** Current medicine and batch IDs represented by each stock/expiry alert. */
+function notification_alert_items(PDO $pdo): array
+{
+    $items = [
+        'out_of_stock' => [],
+        'low_stock' => [],
+        'expired' => [],
+        'expiring_soon' => [],
+    ];
+    $stock = $pdo->query("SELECT id, CASE WHEN stock = 0 THEN 'out_of_stock' ELSE 'low_stock' END AS alert_type
+        FROM (
+            SELECT m.id, m.reorder_level,
+                COALESCE(SUM(CASE WHEN b.expiry_date > CURDATE() THEN b.qty_remaining ELSE 0 END), 0) AS stock
+            FROM medicines m LEFT JOIN batches b ON b.medicine_id = m.id
+            WHERE m.is_active = 1
+            GROUP BY m.id
+        ) AS inventory
+        WHERE stock = 0 OR (stock > 0 AND stock <= reorder_level)")->fetchAll();
+    foreach ($stock as $item) {
+        $items[$item['alert_type']][] = (int) $item['id'];
+    }
+
+    $expiry = $pdo->query("SELECT id, CASE WHEN expiry_date <= CURDATE() THEN 'expired' ELSE 'expiring_soon' END AS alert_type
+        FROM batches
+        WHERE qty_remaining > 0 AND expiry_date <= CURDATE() + INTERVAL " . (int) NEAR_EXPIRY_DAYS . " DAY")->fetchAll();
+    foreach ($expiry as $item) {
+        $items[$item['alert_type']][] = (int) $item['id'];
+    }
+
+    return $items;
+}
+
+/** Mark the current items in one alert as seen for this signed-in user. */
+function notification_mark_seen(array $alertItems, string $type): void
+{
+    if (!array_key_exists($type, $alertItems)) {
+        throw new InvalidArgumentException('Unknown notification alert.');
+    }
+
+    $userId = (int) ($_SESSION['user_id'] ?? 0);
+    if ($userId < 1) {
+        return;
+    }
+
+    $seen = $_SESSION['notification_seen'][$userId][$type] ?? [];
+    $_SESSION['notification_seen'][$userId][$type] = array_values(array_unique(array_merge($seen, $alertItems[$type])));
+}
+
+/** Count current alert items not yet seen by this signed-in user. */
+function notification_unread_counts(array $alertItems): array
+{
+    $userId = (int) ($_SESSION['user_id'] ?? 0);
+    $unread = [];
+    foreach ($alertItems as $type => $ids) {
+        $current = array_values(array_unique(array_map('intval', $ids)));
+        $seen = $userId > 0 ? ($_SESSION['notification_seen'][$userId][$type] ?? []) : [];
+        $seen = array_values(array_intersect(array_map('intval', $seen), $current));
+        if ($userId > 0) {
+            $_SESSION['notification_seen'][$userId][$type] = $seen;
+        }
+        $unread[$type] = count(array_diff($current, $seen));
+    }
+    return $unread;
+}
+
 /** Names shown for each kind of notification; the rest are counted as "and N more". */
 const NOTIFICATION_NAMES = 2;
 
@@ -47,6 +112,7 @@ function notification_summary(PDO $pdo): array
     $items->execute($range);
 
     $summary = [
+        'alert_items' => notification_alert_items($pdo),
         'out_of_stock' => count($out),
         'out_names' => $first($out, 'medicine_label'),
         'low_stock' => count($low),

@@ -98,6 +98,22 @@ check('admin bell shows profit', 'Profit today' in bell(html))
 s, html, _ = cashier.get('/index.php')
 check('cashier bell hides profit and waiting accounts', 'Low stock' in bell(html) and 'Profit' not in bell(html) and 'approval' not in bell(html))
 
+def new_alerts(html):
+    m = re.search(r'notification-count">(\d+)', html)
+    return int(m.group(1)) if m else 0
+
+viewer = Client()
+viewer.login('cashier', 'cashier123')
+before = viewer.get('/index.php')[1]
+s, html, url = viewer.post('/notification_seen.php', {'alert': 'expired'}, form_page='/index.php')
+check('opening an alert goes to its list', url.endswith('/stock/inventory.php?filter=expired'))
+check('opened alert is marked seen and leaves the red number', new_alerts(html) == new_alerts(before) - 2 and 'danger seen' in bell(html))
+check('seen alert still names the batches', 'batch PAR-2607A' in bell(html))
+check('seen alerts of one user do not change another user', 'seen"' not in bell(admin.get('/index.php')[1]))
+check('unknown alert is rejected (400)', viewer.post('/notification_seen.php', {'alert': 'x'}, form_page='/index.php')[0] == 400)
+check('marking seen without CSRF token is rejected (400)', viewer.post('/notification_seen.php', {'alert': 'expired'}, csrf=False)[0] == 400)
+check('marking seen needs POST (405)', viewer.get('/notification_seen.php')[0] == 405)
+
 # ---------- Stock rules ----------
 para = med_stock(admin, 'Paracetamol 500 mg Tablet')
 check('expired Paracetamol batch is not counted as sellable stock', para is not None and para == 475)
