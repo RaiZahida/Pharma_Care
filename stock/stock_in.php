@@ -38,10 +38,10 @@ $recent = $pdo->query('SELECT b.*, m.generic_name, m.brand_name, m.strength, m.d
     ORDER BY b.received_at DESC, b.id DESC LIMIT 10')->fetchAll();
 page_header('Stock In');
 ?>
-<h1>Stock In (Receive Delivery)</h1>
 <?php foreach ($errors as $er): ?><div class="alert error"><?= e($er) ?></div><?php endforeach; ?>
 <div class="grid3">
 <form method="post" class="panel form">
+    <h2>Receive a delivery</h2>
     <?= csrf_field() ?>
     <label>Medicine <select name="medicine_id" required><option value="">- Choose -</option>
         <?php foreach ($meds as $m): ?><option value="<?= $m['id'] ?>" <?= $v['medicine_id'] === (int) $m['id'] ? 'selected' : '' ?>><?= e(medicine_label($m)) ?></option><?php endforeach; ?>

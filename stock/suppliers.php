@@ -30,7 +30,6 @@ $sups = $pdo->query('SELECT s.*, COUNT(b.id) AS deliveries, MAX(b.received_at) A
 $cats = $pdo->query('SELECT c.*, COUNT(m.id) AS medicines FROM categories c LEFT JOIN medicines m ON m.category_id = c.id GROUP BY c.id ORDER BY c.name')->fetchAll();
 page_header('Suppliers and Categories');
 ?>
-<h1>Suppliers and Categories</h1>
 <div class="grid3">
 <div>
     <form method="post" class="panel form">

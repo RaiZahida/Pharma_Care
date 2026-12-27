@@ -46,10 +46,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $cats = $pdo->query('SELECT * FROM categories ORDER BY name')->fetchAll();
 page_header($id ? 'Edit Medicine' : 'Add Medicine');
 ?>
-<h1><?= $id ? 'Edit Medicine' : 'Add Medicine' ?></h1>
 <?php foreach ($errors as $er): ?><div class="alert error"><?= e($er) ?></div><?php endforeach; ?>
-<form method="post" class="panel form narrow">
+<form method="post" class="form">
     <?= csrf_field() ?>
+    <div class="grid2">
+    <section class="panel">
+    <h2>Medicine</h2>
     <div class="row">
         <label>Barcode <input type="text" name="barcode" value="<?= e($m['barcode']) ?>" required></label>
         <label>Category <select name="category_id"><option value="">- None -</option>
@@ -65,12 +67,18 @@ page_header($id ? 'Edit Medicine' : 'Add Medicine');
         <label>Dosage form <input type="text" name="dosage_form" value="<?= e($m['dosage_form']) ?>" placeholder="Tablet, Capsule, Syrup 60 mL" required></label>
         <label>Selling unit <input type="text" name="unit" value="<?= e($m['unit']) ?>" placeholder="tab, cap, bottle" required></label>
     </div>
+    </section>
+    <section class="panel">
+    <h2>Selling and stock</h2>
     <div class="row">
         <label>Selling price (<?= trim(CURRENCY) ?>) <input type="number" step="0.01" min="0" name="price" value="<?= e($m['price']) ?>" required></label>
         <label>Reorder level <input type="number" min="0" name="reorder_level" value="<?= (int) $m['reorder_level'] ?>"></label>
     </div>
+    <p class="muted small">You get a low stock notification when the stock falls to the reorder level.</p>
     <label class="check"><input type="checkbox" name="requires_rx" <?= $m['requires_rx'] ? 'checked' : '' ?>> Prescription required (Rx)</label>
     <label class="check"><input type="checkbox" name="is_active" <?= $m['is_active'] ? 'checked' : '' ?>> Active (can be sold)</label>
+    </section>
+    </div>
     <button class="btn primary">Save Medicine</button> <a class="btn" href="<?= url('stock/medicines.php') ?>">Cancel</a>
 </form>
 <?php page_footer();

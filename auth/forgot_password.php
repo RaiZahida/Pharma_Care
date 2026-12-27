@@ -81,7 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Same response is shown for registered and unregistered emails.
             $stmt = $pdo->prepare(
                 'SELECT id, email FROM users
-                 WHERE LOWER(email) = LOWER(?)
+                 WHERE LOWER(email) = LOWER(?) AND status = "active"
                  LIMIT 1'
             );
 
@@ -178,7 +178,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Forgot Password - <?= e(SITE_NAME) ?></title>
-    <link rel="stylesheet" href="<?= url('assets/style.css') ?>?v=5">
+    <link rel="stylesheet" href="<?= url('assets/style.css') ?>?v=8">
 </head>
 
 <body class="login-page">
@@ -219,6 +219,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 </form>
 
-<script src="<?= url('assets/app.js') ?>?v=5"></script>
+<script src="<?= url('assets/app.js') ?>?v=8"></script>
 </body>
 </html>

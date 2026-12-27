@@ -1,5 +1,7 @@
 # Pharmacy Inventory and Sales System
+[![CI](https://github.com/RaiZahida/Pharma_Care/actions/workflows/ci.yml/badge.svg)](https://github.com/RaiZahida/Pharma_Care/actions/workflows/ci.yml)
 
+**Live app:** https://pharmacare-production-90ef8f87.up.railway.app
 A PHP and MySQL/MariaDB system for a small pharmacy: medicine batches and expiry dates, point of sale, receipts, stock alerts and sales reports.
 
 ![Dashboard with a 7-day sales chart, low stock and expiring batches](docs/screenshots/dashboard.png)
@@ -10,11 +12,11 @@ A PHP and MySQL/MariaDB system for a small pharmacy: medicine batches and expiry
 - **First expiry, first out:** the batch that expires first is sold first, and expired batches are never sold
 - **Prescription checks:** Rx medicines need a prescription reference
 - **Dashboard:** sales for 7 days, a month, 3 months or a year, with low stock and expiry warnings
-- **Notifications:** current out-of-stock, low-stock, expired and expiring batches with per-user unread counts, plus today's sales totals and administrator-only profit
+- **Notifications:** a bell on every page names the expired, out-of-stock, low-stock and expiring medicines, with today's sales. Administrators also see profit and accounts waiting for approval. The red number counts only alerts you have not opened yet
 - **Receipts and voids:** printable receipts; voiding a sale returns its items to stock
 - **Reports:** sales, discounts, gross profit and CSV export
 - **Daily briefing:** a PDF of yesterday's sales, low stock and expiring medicines, emailed at 9 AM
-- **Accounts:** administrator and cashier roles, sign up, and password reset by email
+- **Accounts:** administrator and cashier roles, sign up with administrator approval, and password reset by email
 
 Notification read state is kept in the signed-in user's PHP session, not in the database. It is limited to that session and browser: it is cleared when you sign out or the session expires, and it does not sync across devices or separate browser sessions. Session expiry is controlled by your PHP session configuration; multi-server deployments need shared PHP session storage for consistent state.
 
@@ -36,9 +38,13 @@ Notification read state is kept in the signed-in user's PHP session, not in the 
 | --- | --- |
 | ![First page of the daily briefing PDF](docs/screenshots/daily-briefing.png) | ![Account page with the daily briefing setting](docs/screenshots/account.png) |
 
-| Sign in |
+| Notifications |
 | --- |
-| ![Sign in page](docs/screenshots/login.png) |
+| ![Notification panel naming expired and low stock medicines](docs/screenshots/notifications.png) |
+
+| Users | Sign in |
+| --- | --- |
+| ![Users page with an account waiting for approval](docs/screenshots/users.png) | ![Sign in page](docs/screenshots/login.png) |
 
 The screenshots show the sample data in `database/database.sql`.
 
@@ -112,7 +118,7 @@ The first saves the PDF without sending. The second sends it now to everyone who
 | Folder or file | What is in it |
 | --- | --- |
 | `index.php` | Dashboard |
-| `auth/` | Sign in, sign up, password reset, my account |
+| `auth/` | Sign in, sign up, password reset, my account, users |
 | `sales/` | Point of sale, sales list, receipt |
 | `stock/` | Medicines, batches, stock in, suppliers |
 | `reports/` | Sales report and briefing download |
@@ -130,7 +136,16 @@ The first saves the PDF without sending. The second sends it now to everyone who
 | Administrator | `admin` | `admin123` |
 | Cashier | `cashier` | `cashier123` |
 
-These are for sample data only. Change them before putting the app online. The sign-up page is open to anyone and creates cashier accounts.
+These are for sample data only. **Change both passwords in My account before putting the app online.**
+
+## Security
+
+- **New accounts wait for approval.** An administrator approves or rejects them in **Users**, and can turn accounts off there.
+- **Wrong passwords are limited.** After 5 for one account from one place, sign-in is refused for 15 minutes.
+- **Changing a password or turning an account off** signs that person out on every device.
+- Passwords are stored as bcrypt hashes, forms carry a one-time token, and database queries use prepared statements.
+
+On an older database, run `database/upgrade_security.sql` once. It keeps all data.
 
 ## Tests
 
@@ -153,15 +168,19 @@ python3 tests/test_app.py http://localhost:8080
 | Check | What it does |
 | --- | --- |
 | PHP checks | Finds syntax errors and runs the 38 unit tests with MariaDB |
-| Docker | Builds the app, starts it, runs the 65 app tests and checks that private files are not public |
+| Docker | Builds the app, starts it, runs the 87 app tests and checks that private files are not public |
 | Gitleaks | Looks for passwords and keys in the whole Git history |
 | Trivy | Checks the Docker setup, and fails on High or Critical vulnerabilities in the app image that have a fix |
 
 Dependabot suggests weekly updates for GitHub Actions and Docker images.
+## Deployment
+
+The app runs on Railway, built from the `Dockerfile`, with a private MySQL database. After each merge to `main`, Railway waits for CI to pass and then deploys the new version. Passwords and keys are stored in Railway's variables, not in the code.
+
+The demo logins do not work on the live app. Password reset and briefing emails are not set up there yet.
 
 ## Settings
 
 Pharmacy name, address, currency, time zone, near-expiry days and discount rate are in `config.php`. The discount applies to the whole sale; to change how it works, edit `compute_totals()` in `includes/functions.php`.
 
 Free to use for learning, school projects and as a starting point for your own system.
-# Pharma_Care

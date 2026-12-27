@@ -20,9 +20,8 @@ if ($stock === 'low') $meds = array_filter($meds, fn($m) => $m['is_active'] && $
 if ($stock === 'low_only') $meds = array_filter($meds, fn($m) => $m['is_active'] && $m['stock'] > 0 && $m['stock'] <= $m['reorder_level']);
 if ($stock === 'out') $meds = array_filter($meds, fn($m) => $m['is_active'] && $m['stock'] == 0);
 $cats = db()->query('SELECT * FROM categories ORDER BY name')->fetchAll();
-page_header('Medicines');
+page_header('Medicines', is_admin() ? '<a class="btn primary" href="' . url('stock/medicine_form.php') . '">Add medicine</a>' : '');
 ?>
-<div class="title-row"><h1>Medicines</h1><?php if (is_admin()): ?><a class="btn primary" href="<?= url('stock/medicine_form.php') ?>">Add medicine</a><?php endif; ?></div>
 <form method="get" class="search">
     <input type="text" name="q" value="<?= e($q) ?>" placeholder="Search generic name, brand or barcode">
     <select name="category" aria-label="Category"><option value="0">All categories</option>
