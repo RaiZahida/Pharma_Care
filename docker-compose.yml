@@ -48,7 +48,7 @@ services:
       - no-new-privileges:true
 
   db:
-    image: mariadb:11.8
+    image: mariadb:13.1
     restart: unless-stopped
     environment:
       TZ: Asia/Karachi
